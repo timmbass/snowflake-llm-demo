@@ -67,11 +67,20 @@ class LLMOrchestrator:
         if not api_key:
             raise ValueError("Google API key not found")
         
-        return ChatGoogleGenerativeAI(
-            model=model,
-            temperature=temperature,
-            google_api_key=api_key
-        )
+        genai.configure(api_key=api_key)
+        
+        # Configure generation settings
+        generation_config = {
+            "temperature": temperature,
+            "top_p": 1,
+            "top_k": 1,
+            "max_output_tokens": 2048,
+        }
+        
+        return {
+            "model": genai.GenerativeModel(model),
+            "config": generation_config
+        }
     
     def _create_data_analysis_prompt(self, question: str, data_context: str, analysis_type: str) -> str:
         """Create prompt for data analysis"""
@@ -186,10 +195,12 @@ class LLMOrchestrator:
                 return response.content
                 
             elif provider == "google":
-                client = self._setup_google(model, temperature)
-                messages = [HumanMessage(content=prompt)]
-                response = client.invoke(messages)
-                return response.content
+                client_info = self._setup_google(model, temperature)
+                response = client_info["model"].generate_content(
+                    prompt,
+                    generation_config=client_info["config"]
+                )
+                return response.text
                 
             else:
                 raise ValueError(f"Unsupported provider: {provider}")

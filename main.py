@@ -66,7 +66,7 @@ class StreamlitApp:
             model_options = {
                 "openai": ["gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"],
                 "anthropic": ["claude-3-opus-20240229", "claude-3-sonnet-20240229", "claude-3-haiku-20240307"],
-                "google": ["gemini-1.5-pro", "gemini-1.5-flash", "gemini-pro"]
+                "google": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash", "gemini-flash-latest"]
             }
             
             model = st.selectbox(
